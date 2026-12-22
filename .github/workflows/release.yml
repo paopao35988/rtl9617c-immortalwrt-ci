@@ -91,6 +91,11 @@ jobs:
           rustup target add aarch64-unknown-linux-musl
           rustup target list --installed
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          
+      - name: Run diy‑part1.sh inject FTTR/FXS
+        run: |
+          chmod +x diy-part1.sh
+          bash ./diy-part1.sh
 
       # 必须先于 Compute cache fingerprints：host 缓存 key 纳入 feeds/packages/lang/rust
       # 整树指纹，且本步骤会克隆 feeds 并应用 llvm.download-ci-llvm=false 修补，指纹需覆盖
