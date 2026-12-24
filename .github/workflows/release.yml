@@ -597,9 +597,8 @@ jobs:
           CONFIG_PACKAGE_luci-app-adguardhome=y
           # PassWall（界面=上游 luci，依赖全部来自上游 packages，small feed 已移除）
           CONFIG_PACKAGE_luci-app-passwall=y
-          # usque（本体+界面均为 usque feed）
-          CONFIG_PACKAGE_usque=y
-          CONFIG_PACKAGE_luci-app-usque=y
+          CONFIG_PACKAGE_ddns-go=y
+          CONFIG_PACKAGE_luci-app-ddns-go=y
           # WireGuard（内核 + base/packages 工具 + luci 协议页）
           CONFIG_PACKAGE_kmod-wireguard=y
           CONFIG_PACKAGE_wireguard-tools=y
@@ -1145,7 +1144,7 @@ jobs:
           echo "--- sing-box dirs ---"
           ls -d build_dir/target-*/sing-box* 2>/dev/null || true
           echo "--- heavy Go package markers in build.log ---"
-          grep -nE "make\[3\] -C feeds/(packages/net/(sing-box|shadowsocks-rust)|usque/usque) compile" build.log 2>/dev/null | head -10 || true
+          grep -nE "make\[3\] -C feeds/(packages/net/(sing-box|shadowsocks-rust)) compile" build.log 2>/dev/null | head -10 || true
 
       # 缓存容量诊断（仅打印日志，不参与后续步骤）：为下一轮决定 target 层缓存取舍提供 du 实测。
       - name: Cache size diagnostics
