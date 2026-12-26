@@ -255,7 +255,7 @@ ADD_ZEROTIER_LUCI=true  # luci-app-zerotier（若上游 feeds 已用 immortalwrt
 ADD_PASSWALL2=false     # luci-app-passwall2
 ADD_OPENCLASH=false     # luci-app-openclash ⚠ 依赖 Ruby/Rust，编译极慢
 ADD_MOSDNS=false        # luci-app-mosdns
-ADD_LUCKY=false         # luci-app-lucky（DDNS + socat）
+ADD_LUCKY=true         # luci-app-lucky（DDNS + socat）
 
 USES_IMMORTAL_LUCI=false
 if [ -f feeds.conf.default ] && grep -qi 'immortalwrt/luci' feeds.conf.default; then
