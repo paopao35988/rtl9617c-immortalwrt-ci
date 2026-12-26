@@ -603,6 +603,9 @@ jobs:
           CONFIG_PACKAGE_kmod-wireguard=y
           CONFIG_PACKAGE_wireguard-tools=y
           CONFIG_PACKAGE_luci-proto-wireguard=y
+
+          CONFIG_PACKAGE_lucky=y
+          CONFIG_PACKAGE_luci-app-lucky=y
           # ccache 的 Kconfig 入口是 `config CCACHE ... if DEVEL`，不先开 DEVEL 会被 defconfig 静默丢弃
           CONFIG_DEVEL=y
           CONFIG_CCACHE=y
