@@ -16,6 +16,12 @@ on:
         options:
           - 'true'
           - 'false'
+      rtl9617c_fttr:
+        description: '开启TYFZA1 FTTR组件(仅tyfza1机型生效)'
+        required: false
+        default: true
+        type: boolean
+
 
 permissions:
   contents: write
@@ -33,6 +39,9 @@ env:
   # CPU_TYPE:=cortex-a53，包架构为 aarch64_cortex-a53（A55 向下兼容 A53 二进制），
   # PassWall2 官方亦无 aarch64_cortex-a55 包，因此必须选 aarch64_cortex-a53。
   PW2_ARCH: aarch64_cortex-a53
+  ADD_FTTR: ${{ github.event.inputs.rtl9617c_fttr || true }}
+  ADD_FXS: true
+
 
 jobs:
   build:
