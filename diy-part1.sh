@@ -120,9 +120,6 @@ CAPS = {
     "FXS": (
         "RTL9617C_FXS_PACKAGES",
         {
-            "youhua_pt1500_h10_2p5g",
-            "youhua_pt1570_h10_cu_2p5g",
-            "youhua_pt1570_h10_ct_2p5g",
             "tianyi_tyfza1_2p5g",
             "tianyi_tyfza1_4ge",
             "tianyi_tyfza1_2p5g_asic",
@@ -132,14 +129,11 @@ CAPS = {
     "WIFI": (
         "RTL9617C_WIFI_PACKAGES",
         {
-            "youhua_pt1570_h10_cu_2p5g",
-            "youhua_pt1570_h10_ct_2p5g",
             "tianyi_tyfza1_2p5g",
             "tianyi_tyfza1_4ge",
             "tianyi_tyfza1_2p5g_asic",
             "tianyi_tyfza1_4ge_asic",
             "tianyi_tyfca1_2p5g",
-            "youhua_pt1570_r10_4ge",
         },
     ),
     "FTTR": (
@@ -273,100 +267,12 @@ fi
 # 插件开关
 # 默认值可被环境变量覆盖（workflow_dispatch 的可选插件开关）
 # ---------------------------------------------------------
-ADD_ZEROTIER_LUCI="${ADD_ZEROTIER_LUCI:-true}"  # luci-app-zerotier（若上游 feeds 已用 immortalwrt/luci 则自动跳过防撞车）
+ADD_ZEROTIER_LUCI="${ADD_ZEROTIER_LUCI:-false}"  # luci-app-zerotier（若上游 feeds 已用 immortalwrt/luci 则自动跳过防撞车）
 
 ADD_PASSWALL2="${ADD_PASSWALL2:-false}"   # luci-app-passwall2
 ADD_OPENCLASH="${ADD_OPENCLASH:-false}"   # luci-app-openclash ⚠ 依赖 Ruby/Rust，编译极慢
 ADD_MOSDNS="${ADD_MOSDNS:-false}"         # luci-app-mosdns
-ADD_LUCKY="${ADD_LUCKY:-false}"           # luci-app-lucky（DDNS + 反向代理）
-
-USES_IMMORTAL_LUCI=false
-if [ -f feeds.conf.default ] && grep -qi 'immortalwrt/luci' feeds.conf.default; then
-  USES_IMMORTAL_LUCI=true
-  echo "ℹ️ 检测到上游 feeds 使用 immortalwrt/luci（自带 luci-app-zerotier）"
-fi
-
-# ---------------------------------------------------------
-# luci-app-zerotier（官方 OpenWrt luci 无此包，从 immortalwrt/luci 稀疏拉取）
-# ⚠ 必须将 Makefile 里的 `include ../../luci.mk` 改为 `include $(TOPDIR)/feeds/luci/luci.mk`
-# ---------------------------------------------------------
-if [ "$ADD_ZEROTIER_LUCI" = "true" ]; then
-  if [ "$USES_IMMORTAL_LUCI" = "true" ]; then
-    echo "⏭️ 跳过 clone luci-app-zerotier（immortalwrt/luci feed 已自带，避免重名包冲突）"
-  else
-    ZT_TMP="$(mktemp -d)/immortal-luci"
-    echo "--- sparse clone immortalwrt/luci applications/luci-app-zerotier ---"
-    if git clone --depth 1 --filter=blob:none --sparse -b master https://github.com/immortalwrt/luci "$ZT_TMP" 2>&1 | tail -3 \
-       && git -C "$ZT_TMP" sparse-checkout set applications/luci-app-zerotier \
-       && [ -f "$ZT_TMP/applications/luci-app-zerotier/Makefile" ]; then
-      rm -rf "$PKG_DIR/luci-app-zerotier"
-      cp -r "$ZT_TMP/applications/luci-app-zerotier" "$PKG_DIR/luci-app-zerotier"
-      sed -i 's|include \.\./\.\./luci\.mk|include $(TOPDIR)/feeds/luci/luci.mk|' "$PKG_DIR/luci-app-zerotier/Makefile"
-      if grep -q '\.\./\.\./luci\.mk' "$PKG_DIR/luci-app-zerotier/Makefile"; then
-        echo "::error::luci-app-zerotier Makefile 里的 ../../luci.mk 替换失败"
-        exit 1
-      fi
-      echo "✅ 已就绪: luci-app-zerotier（luci.mk 路径已修正）"
-    else
-      echo "::error::luci-app-zerotier 拉取失败"
-      rm -rf "$ZT_TMP"
-      exit 1
-    fi
-    rm -rf "$ZT_TMP"
-  fi
-fi
-
-# ---------------------------------------------------------
-# passwall2
-# ---------------------------------------------------------
-if [ "$ADD_PASSWALL2" = "true" ]; then
-  if ! clone https://github.com/Openwrt-Passwall/openwrt-passwall2 "$PKG_DIR/openwrt-passwall2" main; then
-    echo "::error::openwrt-passwall2 拉取失败"
-    exit 1
-  fi
-  if ! clone https://github.com/xiaorouji/openwrt-passwall-packages "$PKG_DIR/openwrt-passwall-packages" main; then
-    echo "::error::openwrt-passwall-packages 拉取失败"
-    exit 1
-  fi
-fi
-
-# ---------------------------------------------------------
-# openclash
-# ---------------------------------------------------------
-if [ "$ADD_OPENCLASH" = "true" ]; then
-  echo "::warning::OpenClash 会触发 Ruby/Rust 编译，耗时极长"
-  if ! clone https://github.com/vernesong/OpenClash "$PKG_DIR/OpenClash" master; then
-    echo "::error::OpenClash 拉取失败"
-    exit 1
-  fi
-  mv "$PKG_DIR/OpenClash/luci-app-openclash" "$PKG_DIR/luci-app-openclash" 2>/dev/null || true
-  rm -rf "$PKG_DIR/OpenClash"
-  if [ ! -f "$PKG_DIR/luci-app-openclash/Makefile" ]; then
-    echo "::error::luci-app-openclash Makefile 不存在（OpenClash 仓库结构可能变化）"
-    exit 1
-  fi
-fi
-
-# ---------------------------------------------------------
-# mosdns
-# ---------------------------------------------------------
-if [ "$ADD_MOSDNS" = "true" ]; then
-  MD_TMP="$(mktemp -d)/mosdns"
-  if clone https://github.com/sbwml/luci-app-mosdns "$MD_TMP" v5 \
-     && [ -f "$MD_TMP/luci-app-mosdns/Makefile" ]; then
-    rm -rf "$PKG_DIR/luci-app-mosdns" "$PKG_DIR/geo2txt"
-    cp -r "$MD_TMP/luci-app-mosdns" "$PKG_DIR/"
-    if [ -f "$MD_TMP/geo2txt/Makefile" ]; then
-      cp -r "$MD_TMP/geo2txt" "$PKG_DIR/"
-      echo "✅ 已拷贝: geo2txt（luci-app-mosdns 依赖）"
-    fi
-    echo "✅ 已拷贝: luci-app-mosdns（本体用 feeds）"
-  else
-    echo "::error::luci-app-mosdns 拉取失败或结构变化"
-    exit 1
-  fi
-  rm -rf "$MD_TMP"
-fi
+ADD_LUCKY="${ADD_LUCKY:-false}"           # luci-app-lucky（DDNS + 反向代
 
 # --- lucky ---
 if [ "$ADD_LUCKY" = "true" ]; then
@@ -376,16 +282,6 @@ if [ "$ADD_LUCKY" = "true" ]; then
   fi
   if [ ! -f "$PKG_DIR/luci-app-lucky/luci-app-lucky/Makefile" ] && [ ! -f "$PKG_DIR/luci-app-lucky/Makefile" ]; then
     echo "::error::luci-app-lucky 目录结构不符（缺少 luci-app-lucky/Makefile）"
-    exit 1
-  fi
-fi
-
-# ---------------------------------------------------------
-# 校验：默认开启的插件必须拉到，否则 defconfig 会静默剔除
-# ---------------------------------------------------------
-if [ "$USES_IMMORTAL_LUCI" != "true" ]; then
-  if [ "$ADD_ZEROTIER_LUCI" = "true" ] && [ ! -f "$PKG_DIR/luci-app-zerotier/Makefile" ]; then
-    echo "::error::luci-app-zerotier 未拉到"
     exit 1
   fi
 fi
