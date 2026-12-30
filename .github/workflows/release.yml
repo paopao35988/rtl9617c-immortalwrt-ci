@@ -39,7 +39,7 @@ env:
   # CPU_TYPE:=cortex-a53，包架构为 aarch64_cortex-a53（A55 向下兼容 A53 二进制），
   # PassWall2 官方亦无 aarch64_cortex-a55 包，因此必须选 aarch64_cortex-a53。
   PW2_ARCH: aarch64_cortex-a53
-  ADD_FTTR: ${{ github.event.inputs.rtl9617c_fttr || true }}
+  ADD_FTTR: true
   ADD_FXS: true
 
 
