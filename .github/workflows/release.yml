@@ -650,15 +650,11 @@ jobs:
           # 多设备模式：TARGET_MULTI_PROFILE 在 "Target Profile" choice 中与单设备互斥；
           # 选中后设备用 Target Devices 菜单下的 TARGET_DEVICE_* 符号多选（target-metadata.pl）
           CONFIG_TARGET_MULTI_PROFILE=y
-          # 全部 8 个设备 profile（单次 make 同时产出）
-          CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_youhua_pt1500_h10_2p5g=y
-          CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_youhua_pt1500_h01_2p5g=y
-          CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_youhua_pt1570_h10_cu_2p5g=y
+          # 全部 4个设备 profile（单次 make 同时产出
           CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_tianyi_tyfza1_2p5g=y
           CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_tianyi_tyfza1_4ge=y
           CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_tianyi_tyfza1_2p5g_asic=y
           CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_tianyi_tyfza1_4ge_asic=y
-          CONFIG_TARGET_DEVICE_${BOARD}_${SUBTARGET}_DEVICE_youhua_pt1570_r10_4ge=y
           CONFIG_TARGET_ROOTFS_INITRAMFS=y
           CONFIG_PACKAGE_luci=y
           # 简体中文翻译包：开启后所有 LuCI 组件（base+应用+主题，含 maofan/easytier）
@@ -720,8 +716,14 @@ jobs:
           # LuCI 跟踪官方 main，核心版本动态取 EasyTier/EasyTier 最新 release tag；
           # 中文翻译随 LUCI_LANG_zh_Hans 自动选中）
           CONFIG_PACKAGE_kmod-tun=y
-          CONFIG_PACKAGE_easytier=y
-          CONFIG_PACKAGE_luci-app-easytier=y
+          CONFIG_PACKAGE_lucky=y
+          CONFIG_PACKAGE_luci-app-lucky=y
+          CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
+          CONFIG_PACKAGE_udpxy=y
+          CONFIG_PACKAGE_luci-app-udpxy=y
+          CONFIG_PACKAGE_wireguard-tools=y
+          CONFIG_PACKAGE_kmod-wireguard=y
+          CONFIG_PACKAGE_luci-proto-wireguard=y
           # ccache 的 Kconfig 入口是 'config CCACHE ... if DEVEL'，不先开 DEVEL 会被 defconfig 静默丢弃
           CONFIG_DEVEL=y
           CONFIG_CCACHE=y
