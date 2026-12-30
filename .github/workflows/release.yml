@@ -1645,6 +1645,15 @@ jobs:
           find . -maxdepth 1 -type f ! -name 'sha256sums' ! -name 'profiles.json' \
             ! -name '*.config' ! -name '*.log' -exec sha256sum {} \; > sha256sums
           ls -lh
+          
+      - name: Delete existing release if exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="你的日期tag变量"
+          if gh release view "$TAG" 2>/dev/null; then
+            gh release delete "$TAG" --yes
+          fi
 
       - name: Create Release
         uses: softprops/action-gh-release@v3
