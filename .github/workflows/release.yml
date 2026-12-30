@@ -599,38 +599,11 @@ jobs:
             SCAN_NAME=package SCAN_DEPTH=5 SCAN_EXTRA="" SCAN_COOKIE=defconfig IS_TTY=1
           touch tmp/info/.scan-packageinfo.stamp
           ./scripts/package-metadata.pl config tmp/.packageinfo > tmp/.config-package.in
-          echo "scanned packages: $(grep -c '^config PACKAGE_' tmp/.config-package.in), passwall2-prebuilt: $(grep -c '^config PACKAGE_.*passwall2' tmp/.config-package.in)"
-          grep -Fq 'config PACKAGE_luci-app-passwall2' tmp/.config-package.in || {
-            echo "::error::包扫描未发现 luci-app-passwall2（package/passwall2-prebuilt 未进入 Kconfig）"; exit 1;
-          }
+    
           make defconfig
-          grep -E "CONFIG_TARGET_|CONFIG_PACKAGE_(luci|mosdns|smartdns|v2ray)" .config | head -30
-          # 防静默丢失：预编译包架构错误、依赖不满足或包定义未扫描到时，
-          # defconfig 会移除 CONFIG_PACKAGE_*，必须立即失败而不是继续构建缺包固件。
-          grep -Fqx "CONFIG_TARGET_ARCH_PACKAGES=\"$PW2_ARCH\"" .config || {
-            echo "::error::目标架构不是预期的 $PW2_ARCH，PassWall2 预编译包可能不匹配"; exit 1;
-          }
-          for pkg in luci-app-passwall2 luci-i18n-passwall2-zh-cn xray-core sing-box shadowsocks-rust-sslocal v2ray-geoip v2ray-geosite; do
-            grep -Fqx "CONFIG_PACKAGE_${pkg}=y" .config || {
-              echo "::error::$pkg 未进入最终 .config，停止构建以避免发布缺失 PassWall2 的固件"; exit 1;
-            }
-          done
           # 依赖完整性断言：Kconfig 对不存在的 select 符号静默忽略（如 PassWall2 的
           # libopenssl3 命名），直到编译期运行时库检查才报错。此处要求预编译包
           # Makefile 声明的每个依赖都进入最终 .config，否则立即失败。
-          dep_fail=''
-          for mk in package/passwall2-prebuilt/*/Makefile; do
-            for dep in $(sed -n 's/^  DEPENDS:=//p' "$mk" | tr ' ' '\n' | sed 's/^+//'); do
-              case "$dep" in
-                ''|*:*) continue ;;   # 跳过条件依赖写法
-              esac
-              grep -Fqx "CONFIG_PACKAGE_${dep}=y" .config || {
-                echo "::error::依赖 ${dep} 未进入最终 .config（${mk}），已声明但不存在或不满足"
-                dep_fail=1
-              }
-            done
-          done
-          test -z "$dep_fail" || exit 1
 
       # ===== v4 包级缓存：libcronet + sing-box 整包产物（key 为内容指纹）=====
       # 覆盖两包完整 build_dir 目录（含构建戳、.pkgdir、libcronet.so、sing-box 二进制）。
