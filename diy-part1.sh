@@ -272,7 +272,7 @@ ADD_ZEROTIER_LUCI="${ADD_ZEROTIER_LUCI:-false}"  # luci-app-zerotier（若上游
 ADD_PASSWALL2="${ADD_PASSWALL2:-false}"   # luci-app-passwall2
 ADD_OPENCLASH="${ADD_OPENCLASH:-false}"   # luci-app-openclash ⚠ 依赖 Ruby/Rust，编译极慢
 ADD_MOSDNS="${ADD_MOSDNS:-false}"         # luci-app-mosdns
-ADD_LUCKY="${ADD_LUCKY:-false}"           # luci-app-lucky（DDNS + 反向代
+ADD_LUCKY="${ADD_LUCKY:-true}"           # luci-app-lucky（DDNS + 反向代
 
 # --- lucky ---
 if [ "$ADD_LUCKY" = "true" ]; then
